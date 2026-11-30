@@ -1,19 +1,24 @@
 {
-  "name": "os-lab",
+  "name": "http-request-lab",
   "version": "1.0.0",
-  "description": "Лабораторная работа №18: модуль os",
-  "main": "os-info.js",
+  "description": "Лабораторная работа №20: исследование методов управления маршрутами с использованием объекта HTTP Request",
+  "main": "http-server.js",
   "scripts": {
-    "info": "node os-info.js",
-    "resources": "node os-resources.js",
-    "network": "node os-network.js"
+    "basic": "node http-server.js",
+    "headers": "node http-headers.js",
+    "body": "node http-body.js",
+    "router": "node http-router.js",
+    "advanced": "node http-advanced.js",
+    "start": "node http-server.js"
   },
   "keywords": [
     "nodejs",
-    "os",
+    "http",
+    "request",
+    "routing",
     "laboratory-work"
   ],
-  "author": "Филеня Кирилл",
+  "author": "Филеня Кирилл Александрович",
   "license": "ISC",
   "engines": {
     "node": ">=18"
