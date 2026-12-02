@@ -1,21 +1,22 @@
 {
-  "name": "http-request-lab",
+  "name": "streams-lab",
   "version": "1.0.0",
-  "description": "Лабораторная работа №20: исследование методов управления маршрутами с использованием объекта HTTP Request",
-  "main": "http-server.js",
+  "description": "Лабораторная работа №21: исследование методов работы с потоками в Node.js",
+  "main": "stream-readable.js",
   "scripts": {
-    "basic": "node http-server.js",
-    "headers": "node http-headers.js",
-    "body": "node http-body.js",
-    "router": "node http-router.js",
-    "advanced": "node http-advanced.js",
-    "start": "node http-server.js"
+    "readable": "node stream-readable.js",
+    "writable": "node stream-writable.js",
+    "pipe": "node stream-pipe.js",
+    "transform": "node stream-transform.js",
+    "pipeline": "node stream-pipeline.js",
+    "start": "node stream-readable.js"
   },
   "keywords": [
     "nodejs",
-    "http",
-    "request",
-    "routing",
+    "streams",
+    "readable",
+    "writable",
+    "transform",
     "laboratory-work"
   ],
   "author": "Филеня Кирилл Александрович",
