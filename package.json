@@ -1,19 +1,23 @@
 {
-  "name": "os-lab",
+  "name": "events-lab",
   "version": "1.0.0",
-  "description": "Лабораторная работа №18: модуль os",
-  "main": "os-info.js",
+  "description": "Лабораторная работа №19: модуль events",
+  "main": "events-basic.js",
   "scripts": {
-    "info": "node os-info.js",
-    "resources": "node os-resources.js",
-    "network": "node os-network.js"
+    "basic": "node events-basic.js",
+    "once": "node events-once.js",
+    "class": "node events-class.js",
+    "advanced": "node events-advanced.js",
+    "bus": "node event-bus.js",
+    "start": "node event-bus.js"
   },
   "keywords": [
     "nodejs",
-    "os",
+    "events",
+    "eventemitter",
     "laboratory-work"
   ],
-  "author": "Филеня Кирилл",
+  "author": "Филеня Кирилл Александрович",
   "license": "ISC",
   "engines": {
     "node": ">=18"
