@@ -1,20 +1,21 @@
 {
-  "name": "events-lab",
+  "name": "http-request-lab",
   "version": "1.0.0",
-  "description": "Лабораторная работа №19: модуль events",
-  "main": "events-basic.js",
+  "description": "Лабораторная работа №20: исследование методов управления маршрутами с использованием объекта HTTP Request",
+  "main": "http-server.js",
   "scripts": {
-    "basic": "node events-basic.js",
-    "once": "node events-once.js",
-    "class": "node events-class.js",
-    "advanced": "node events-advanced.js",
-    "bus": "node event-bus.js",
-    "start": "node event-bus.js"
+    "basic": "node http-server.js",
+    "headers": "node http-headers.js",
+    "body": "node http-body.js",
+    "router": "node http-router.js",
+    "advanced": "node http-advanced.js",
+    "start": "node http-server.js"
   },
   "keywords": [
     "nodejs",
-    "events",
-    "eventemitter",
+    "http",
+    "request",
+    "routing",
     "laboratory-work"
   ],
   "author": "Филеня Кирилл Александрович",

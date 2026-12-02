@@ -1,6 +1,7 @@
 node_modules/
 coverage/
 dist/
+storage/
 .env
 .DS_Store
 *.log
