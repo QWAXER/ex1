@@ -1,7 +1,6 @@
 node_modules/
 coverage/
 dist/
-storage/
 .env
 .DS_Store
 *.log
@@ -11,3 +10,11 @@ output.pdf
 output.csv
 output.txt
 .jest-report.json
+input.txt
+output-pipe.txt
+output-pipe-error.txt
+output-pipeline.txt
+output-pipeline-error.txt
+output-chain.txt
+students.csv
+timeout.csv
