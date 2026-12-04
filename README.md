@@ -66,6 +66,13 @@ db.createUser({
 })
 ```
 
+После создания пользователя включите аутентификацию: создайте keyFile и перезапустите `mongod` с `--auth` и `--keyFile`.
+
+```powershell
+node -e "const fs=require('fs'),c=require('crypto');fs.writeFileSync('C:\data\keyfile',c.randomBytes(512).toString('base64'))"
+mongod --dbpath C:\data\db --port 27017 --replSet rs0 --bind_ip 127.0.0.1 --auth --keyFile C:\data\keyfile
+```
+
 Файл `.env` (в репозиторий не коммитится, пример — `.env.example`):
 
 ```
