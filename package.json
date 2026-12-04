@@ -1,27 +1,40 @@
 {
-  "name": "streams-lab",
+  "name": "mongodb-lab-23",
   "version": "1.0.0",
-  "description": "Лабораторная работа №21: исследование методов работы с потоками в Node.js",
-  "main": "stream-readable.js",
+  "description": "Лабораторная работа №23: работа с MongoDB средствами Node.js",
+  "main": "mongodb-connect.js",
   "scripts": {
-    "readable": "node stream-readable.js",
-    "writable": "node stream-writable.js",
-    "pipe": "node stream-pipe.js",
-    "transform": "node stream-transform.js",
-    "pipeline": "node stream-pipeline.js",
-    "start": "node stream-readable.js"
+    "connect": "node mongodb-connect.js",
+    "connect:error": "node mongodb-connect.js --bad-uri",
+    "crud": "node mongodb-crud.js",
+    "advanced": "node mongodb-advanced.js",
+    "advanced:toarray": "node --max-old-space-size=256 mongodb-advanced.js --to-array",
+    "transactions": "node mongodb-transactions.js",
+    "start": "node task-5/app.js",
+    "init-db": "node task-5/scripts/init-db.js",
+    "seed": "node task-5/scripts/seed.js",
+    "ws:client": "node task-5/scripts/ws-client.js",
+    "ws:demo": "node task-5/scripts/demo-changes.js"
   },
   "keywords": [
+    "mongodb",
     "nodejs",
-    "streams",
-    "readable",
-    "writable",
-    "transform",
+    "koa",
+    "dao",
+    "change-streams",
     "laboratory-work"
   ],
-  "author": "Филеня Кирилл Александрович",
+  "author": "Филеня Кирилл Александрович (группа 478)",
   "license": "ISC",
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@koa/router": "^13.1.0",
+    "dotenv": "^16.4.7",
+    "koa": "^2.15.4",
+    "koa-bodyparser": "^4.4.1",
+    "mongodb": "^6.12.0",
+    "ws": "^8.18.0"
   }
 }
