@@ -1,27 +1,38 @@
 {
-  "name": "streams-lab",
+  "name": "postgresql-lab-22",
   "version": "1.0.0",
-  "description": "Лабораторная работа №21: исследование методов работы с потоками в Node.js",
-  "main": "stream-readable.js",
+  "description": "Лабораторная работа №22: подключение к PostgreSQL и работа с БД",
+  "main": "pg-connect.js",
   "scripts": {
-    "readable": "node stream-readable.js",
-    "writable": "node stream-writable.js",
-    "pipe": "node stream-pipe.js",
-    "transform": "node stream-transform.js",
-    "pipeline": "node stream-pipeline.js",
-    "start": "node stream-readable.js"
+    "connect": "node pg-connect.js",
+    "connect:error": "node pg-connect.js --bad-password",
+    "crud": "node pg-crud.js",
+    "errors": "node pg-errors.js",
+    "dao": "node pg-dao.js",
+    "start": "node task-5/app.js",
+    "migrate": "node task-5/scripts/migrate.js up",
+    "migrate:rollback": "node task-5/scripts/migrate.js down",
+    "seed": "node task-5/scripts/seed.js"
   },
   "keywords": [
+    "postgresql",
     "nodejs",
-    "streams",
-    "readable",
-    "writable",
-    "transform",
+    "pg",
+    "dao",
+    "koa",
     "laboratory-work"
   ],
   "author": "Филеня Кирилл Александрович",
   "license": "ISC",
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@koa/router": "^13.1.0",
+    "dotenv": "^16.4.7",
+    "koa": "^2.15.4",
+    "koa-bodyparser": "^4.4.1",
+    "pg": "^8.13.1",
+    "pg-query-stream": "^4.7.1"
   }
 }
