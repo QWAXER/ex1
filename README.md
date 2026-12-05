@@ -47,7 +47,21 @@ docker-compose.yml
 
 ### 1. MongoDB
 
-Нужна MongoDB с replica set (для Change Stream и WebSocket-уведомлений). Пример запуска:
+Нужна MongoDB с replica set (для Change Stream и WebSocket-уведомлений).
+
+Если MongoDB не установлена, можно поднять локальный replica set из уже скачанного бинарника `mongodb-memory-server`:
+
+```cmd
+npm run db:start
+```
+
+Скрипт слушает `127.0.0.1:27017`, поднимает replica set `rs0` и сохраняет данные в `.mongo/dev-data`. Для этого варианта в `.env` укажите URI без авторизации:
+
+```env
+MONGODB_URI=mongodb://127.0.0.1:27017/bbmo_01_23?replicaSet=rs0
+```
+
+Если используется установленная MongoDB с авторизацией, пример запуска:
 
 ```cmd
 mongod --dbpath .mongo\data --port 27017 --replSet rs0 --bind_ip 127.0.0.1 --auth --keyFile .mongo\keyfile

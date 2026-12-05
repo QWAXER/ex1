@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node app.js",
     "dev": "node --watch app.js",
+    "db:start": "node scripts/dev-db.js",
     "init-db": "node scripts/init-db.js",
     "seed": "node scripts/seed.js",
     "migrate": "node scripts/migrate.js",
