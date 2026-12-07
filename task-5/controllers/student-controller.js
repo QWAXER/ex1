@@ -1,74 +1,40 @@
-const service = require('../services/student-service');
-const { toPublic } = require('../models/student');
+const StudentService = require('../services/student-service');
 
-async function list(ctx) {
-  const result = await service.findAll(ctx.query);
-
-  ctx.body = {
-    data: result.data.map(toPublic),
-    pagination: { total: result.total, limit: result.limit, offset: result.offset },
-  };
+function service(ctx) {
+  return new StudentService(ctx.db);
 }
 
-async function getById(ctx) {
-  const doc = await service.findById(ctx.params.id);
+module.exports = {
+  async list(ctx) {
+    const result = await service(ctx).findAll(ctx.query);
+    ctx.body = { data: result.data, pagination: result.pagination };
+  },
 
-  if (!doc) {
-    ctx.status = 404;
-    ctx.body = { error: 'Студент не найден' };
-    return;
-  }
+  async get(ctx) {
+    ctx.body = { data: await service(ctx).findById(ctx.params.id) };
+  },
 
-  ctx.body = { data: toPublic(doc) };
-}
+  async create(ctx) {
+    ctx.status = 201;
+    ctx.body = { data: await service(ctx).create(ctx.request.body) };
+  },
 
-async function create(ctx) {
-  const doc = await service.create(ctx.request.body);
-  ctx.status = 201;
-  ctx.body = { data: toPublic(doc) };
-}
+  async update(ctx) {
+    ctx.body = { data: await service(ctx).update(ctx.params.id, ctx.request.body) };
+  },
 
-async function update(ctx) {
-  const doc = await service.update(ctx.params.id, ctx.request.body);
-  ctx.body = { data: toPublic(doc) };
-}
+  async remove(ctx) {
+    await service(ctx).delete(ctx.params.id);
+    ctx.status = 204;
+  },
 
-async function remove(ctx) {
-  const doc = await service.remove(ctx.params.id);
-  ctx.body = { deleted: true, data: toPublic(doc) };
-}
+  async batch(ctx) {
+    const result = await service(ctx).createBatch(ctx.request.body);
+    ctx.status = 201;
+    ctx.body = { created: result.created, transaction: result.transaction };
+  },
 
-async function stats(ctx) {
-  ctx.body = await service.getStats();
-}
-
-async function search(ctx) {
-  const query = String(ctx.query.q || '').trim();
-
-  if (!query) {
-    ctx.status = 400;
-    ctx.body = { error: 'Параметр q обязателен' };
-    return;
-  }
-
-  const result = await service.search(query, ctx.query.limit);
-
-  ctx.body = {
-    found: result.total,
-    data: result.data.map((doc) => ({
-      _id: doc._id.toString(),
-      name: doc.name,
-      group_name: doc.group_name,
-      grade: doc.grade,
-      score: Number(doc.score.toFixed(2)),
-    })),
-  };
-}
-
-async function batch(ctx) {
-  const ids = await service.batchCreate(ctx.request.body);
-  ctx.status = 201;
-  ctx.body = { inserted: ids.length, transaction: 'committed', ids: ids.map(String) };
-}
-
-module.exports = { list, getById, create, update, remove, stats, search, batch };
+  async stats(ctx) {
+    ctx.body = await service(ctx).getStats();
+  },
+};

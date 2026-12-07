@@ -1,63 +1,63 @@
-const path = require('path');
 const Koa = require('koa');
 const bodyParser = require('koa-bodyparser');
 
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
-
-const { connect, ensureIndexes, close, dbName } = require('./config/db');
-const { startChangeStream } = require('./streams/change-stream');
-const { createWebSocketServer } = require('./websocket');
-const errorHandler = require('./middleware/error-handler');
-const logger = require('./middleware/logger');
-const metrics = require('./middleware/metrics');
-const cache = require('./middleware/cache');
+const config = require('./config');
+const { pool } = require('./config/db');
+const errorMiddleware = require('./middleware/error');
+const loggerMiddleware = require('./middleware/logger');
+const dbMiddleware = require('./middleware/db');
+const cacheMiddleware = require('./middleware/cache');
 const studentsRouter = require('./routes/students');
-const metricsRouter = require('./routes/metrics');
+const groupsRouter = require('./routes/groups');
+const systemRouter = require('./routes/system');
+const { up } = require('./migration-runner');
+const { ensureSchema } = require('./schema');
+const { seed } = require('./seed');
 
-async function main() {
-  await connect();
-  console.log(`[INFO] MongoDB подключена: ${dbName}`);
+const app = new Koa();
 
-  const indexes = await ensureIndexes();
-  console.log(`[INFO] Индексы созданы: ${indexes.join(', ')}`);
+app.use(errorMiddleware);
+app.use(loggerMiddleware);
+app.use(dbMiddleware);
+app.use(bodyParser({ jsonLimit: config.bodyLimit }));
+app.use(cacheMiddleware);
 
-  const app = new Koa();
+app.use(studentsRouter.routes());
+app.use(studentsRouter.allowedMethods());
+app.use(groupsRouter.routes());
+app.use(groupsRouter.allowedMethods());
+app.use(systemRouter.routes());
+app.use(systemRouter.allowedMethods());
 
-  app.use(errorHandler);
-  app.use(logger);
-  app.use(bodyParser());
-  app.use(metrics.middleware);
-  app.use(cache.middleware);
-  app.use(studentsRouter.routes());
-  app.use(studentsRouter.allowedMethods());
-  app.use(metricsRouter.routes());
-  app.use(metricsRouter.allowedMethods());
+async function bootstrap() {
+  console.log(`[INFO] Пул PostgreSQL создан (лимит: ${config.db.max})`);
 
-  const port = Number(process.env.PORT || 3000);
-  const wsPort = Number(process.env.WS_PORT || 3001);
+  const applied = await up();
+  await ensureSchema(pool);
+  const seeded = await seed(pool);
 
-  const ws = createWebSocketServer(wsPort);
-  const stream = await startChangeStream(ws.broadcast);
-  console.log('[INFO] Change Stream запущен');
+  console.log(`[INFO] Миграции применены: ${applied}`);
+  if (seeded.students > 0) {
+    console.log(`[INFO] Добавлено студентов: ${seeded.students}`);
+  }
 
-  const server = app.listen(port, () => {
-    console.log(`[INFO] Koa-сервер на порту ${port}`);
+  const groups = await pool.query('SELECT name FROM groups ORDER BY name');
+  groups.rows.forEach((row) => {
+    console.log(`[INFO] Группа: ${row.name}`);
   });
 
-  const shutdown = async () => {
-    console.log('\n[INFO] Остановка сервера...');
-    server.close();
-    await stream.close();
-    ws.wss.close();
-    await close();
-    process.exit(0);
-  };
-
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
+  app.listen(config.port, () => {
+    console.log(`[INFO] Koa-сервер запущен на порту ${config.port}`);
+  });
 }
 
-main().catch((error) => {
-  console.error(`[FATAL] ${error.stack}`);
-  process.exit(1);
+process.on('SIGINT', async () => {
+  await pool.end();
+  process.exit(0);
+});
+
+bootstrap().catch(async (error) => {
+  console.error(error);
+  await pool.end();
+  process.exitCode = 1;
 });

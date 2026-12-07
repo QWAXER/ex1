@@ -1,76 +1,96 @@
-const path = require('path');
-const { MongoClient } = require('mongodb');
+const { Pool } = require('pg');
+const config = require('./index');
 
-require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
+const pool = new Pool(config.db);
 
-const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/bbmo_01_23';
-const dbName = process.env.MONGODB_DB || 'bbmo_01_23';
+const metrics = {
+  queries: 0,
+  totalTime: 0,
+  errors: 0,
+  cacheHits: 0,
+  cacheMisses: 0,
+};
 
-let client = null;
-let database = null;
-
-async function connect() {
-  if (database) {
-    return database;
+function queryText(args) {
+  const first = args[0];
+  if (typeof first === 'string') {
+    return first.replace(/\s+/g, ' ').trim();
   }
-
-  client = new MongoClient(uri, {
-    serverSelectionTimeoutMS: 5000,
-    heartbeatFrequencyMS: Number(process.env.HEARTBEAT_MS || 2000),
-  });
-
-  await client.connect();
-  database = client.db(dbName);
-  await database.command({ ping: 1 });
-
-  return database;
+  if (first && typeof first === 'object' && first.text) {
+    return first.text.replace(/\s+/g, ' ').trim();
+  }
+  return 'query';
 }
 
-function getDb() {
-  if (!database) {
-    throw new Error('MongoDB не подключена');
-  }
-  return database;
+function logQuery(args, milliseconds, error) {
+  const suffix = error ? ` ERROR ${error.code || ''}` : '';
+  const text = queryText(args);
+  const display = text.length > 220 ? `${text.slice(0, 220)}...` : text;
+  console.log(
+    `[${new Date().toISOString()}] ${display} (${milliseconds.toFixed(1)}ms)${suffix}`
+  );
 }
 
-function getClient() {
-  if (!client) {
-    throw new Error('MongoDB не подключена');
+function instrumentClient(client) {
+  if (client.__instrumented) {
+    return client;
   }
+
+  const originalQuery = client.query.bind(client);
+  const originalRelease = client.release.bind(client);
+
+  client.query = async (...args) => {
+    const started = process.hrtime.bigint();
+    try {
+      const result = await originalQuery(...args);
+      const milliseconds = Number(process.hrtime.bigint() - started) / 1e6;
+      metrics.queries += 1;
+      metrics.totalTime += milliseconds;
+      logQuery(args, milliseconds);
+      return result;
+    } catch (error) {
+      const milliseconds = Number(process.hrtime.bigint() - started) / 1e6;
+      metrics.queries += 1;
+      metrics.errors += 1;
+      metrics.totalTime += milliseconds;
+      logQuery(args, milliseconds, error);
+      throw error;
+    }
+  };
+
+  client.release = (...args) => {
+    client.query = originalQuery;
+    client.release = originalRelease;
+    delete client.__instrumented;
+    return originalRelease(...args);
+  };
+
+  client.__instrumented = true;
   return client;
 }
 
-async function ensureIndexes() {
-  const { schema } = require('../models/student');
-  const database = getDb();
-  const existing = await database
-    .listCollections({ name: 'students' }, { nameOnly: true })
-    .toArray();
-
-  if (existing.length === 0) {
-    await database.createCollection('students', {
-      validator: { $jsonSchema: schema },
-      validationLevel: 'strict',
-      validationAction: 'error',
-    });
+const originalPoolQuery = pool.query.bind(pool);
+pool.query = async (...args) => {
+  const started = process.hrtime.bigint();
+  try {
+    const result = await originalPoolQuery(...args);
+    const milliseconds = Number(process.hrtime.bigint() - started) / 1e6;
+    metrics.queries += 1;
+    metrics.totalTime += milliseconds;
+    logQuery(args, milliseconds);
+    return result;
+  } catch (error) {
+    const milliseconds = Number(process.hrtime.bigint() - started) / 1e6;
+    metrics.queries += 1;
+    metrics.errors += 1;
+    metrics.totalTime += milliseconds;
+    logQuery(args, milliseconds, error);
+    throw error;
   }
+};
 
-  const students = database.collection('students');
+pool.on('error', (error) => {
+  console.log(`[POOL ERROR] ${error.code || 'ERROR'}: ${error.message}`);
+});
 
-  return students.createIndexes([
-    { key: { group_name: 1 }, name: 'group_name_1' },
-    { key: { group_name: 1, grade: -1 }, name: 'group_name_1_grade_-1' },
-    { key: { email: 1 }, name: 'email_1', unique: true, sparse: true },
-    { key: { name: 'text' }, name: 'name_text' },
-  ]);
-}
-
-async function close() {
-  if (client) {
-    await client.close();
-    client = null;
-    database = null;
-  }
-}
-
-module.exports = { connect, getDb, getClient, ensureIndexes, close, uri, dbName };
+module.exports = { pool, metrics, instrumentClient };
