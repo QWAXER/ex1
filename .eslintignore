@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+dist/
+uploads/
+task-5/
+task-5-mongodb/
+mongodb-*.js
+pg-*.js
+lib/
+sql/

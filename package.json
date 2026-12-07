@@ -1,7 +1,7 @@
 {
   "name": "node-labs",
   "version": "1.0.0",
-  "description": "Лабораторные работы по Node.js: PostgreSQL (ЛР22) и MongoDB (ЛР24)",
+  "description": "Лабораторные работы по Node.js: PostgreSQL (ЛР22), MongoDB (ЛР23) и Koa/MongoDB REST API (ЛР24)",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
@@ -24,7 +24,18 @@
     "start:task-5": "node task-5/app.js",
     "migrate:task-5": "node task-5/scripts/migrate.js up",
     "migrate:rollback": "node task-5/scripts/migrate.js down",
-    "seed:task-5": "node task-5/scripts/seed.js"
+    "seed:task-5": "node task-5/scripts/seed.js",
+    "mongo:connect": "node mongodb-connect.js",
+    "mongo:connect:error": "node mongodb-connect.js --bad-uri",
+    "mongo:crud": "node mongodb-crud.js",
+    "mongo:advanced": "node mongodb-advanced.js",
+    "mongo:advanced:toarray": "node --max-old-space-size=256 mongodb-advanced.js --to-array",
+    "mongo:transactions": "node mongodb-transactions.js",
+    "start:task-5-mongodb": "node task-5-mongodb/app.js",
+    "init-db:task-5-mongodb": "node task-5-mongodb/scripts/init-db.js",
+    "seed:task-5-mongodb": "node task-5-mongodb/scripts/seed.js",
+    "ws:client:task-5-mongodb": "node task-5-mongodb/scripts/ws-client.js",
+    "ws:demo:task-5-mongodb": "node task-5-mongodb/scripts/demo-changes.js"
   },
   "keywords": [
     "koa",
@@ -36,6 +47,7 @@
     "rest-api",
     "jwt",
     "swagger",
+    "change-streams",
     "laboratory-work"
   ],
   "author": "Филеня Кирилл Александрович (группа 478)",
