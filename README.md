@@ -1,4 +1,10 @@
-# Лабораторная работа № 24
+# Лабораторные работы по Node.js
+
+Автор: Филеня Кирилл Александрович, группа 478.
+
+В репозитории собраны лабораторные работы по PostgreSQL и MongoDB.
+
+## Лабораторная работа № 24
 
 REST API для работы с пользователями на **Koa.js** и **MongoDB**.
 
@@ -7,7 +13,7 @@ REST API для работы с пользователями на **Koa.js** и 
 - Учебная группа в API: **ББМО-01-23**
 - Ветка: **users-api**
 
-## Что реализовано
+### Что реализовано
 
 | Задание | Содержание |
 | --- | --- |
@@ -17,7 +23,7 @@ REST API для работы с пользователями на **Koa.js** и 
 | 4. Сложный уровень | JWT (access + refresh), bcrypt, роли `user`/`admin`/`moderator`, Helmet, CORS, rate limiting, защита от NoSQL-инъекций, логирование входов |
 | 5. Экспертный уровень | Swagger UI, Jest + Supertest, покрытие, GitHub Actions, Docker, Prometheus-метрики, health/ready, WebSocket, загрузка аватаров, импорт/экспорт, soft delete |
 
-## Структура проекта
+### Структура проекта
 
 ```text
 app.js
@@ -43,9 +49,9 @@ Dockerfile
 docker-compose.yml
 ```
 
-## Запуск локально
+### Запуск локально
 
-### 1. MongoDB
+#### 1. MongoDB
 
 Нужна MongoDB с replica set (для Change Stream и WebSocket-уведомлений).
 
@@ -73,7 +79,7 @@ mongod --dbpath .mongo\data --port 27017 --replSet rs0 --bind_ip 127.0.0.1 --aut
 mongosh --eval "rs.initiate()"
 ```
 
-### 2. Переменные окружения
+#### 2. Переменные окружения
 
 Скопируйте `.env.example` в `.env` и при необходимости измените значения:
 
@@ -91,7 +97,7 @@ RATE_LIMIT_MAX=100
 RATE_LIMIT_WINDOW_MS=60000
 ```
 
-### 3. Установка и запуск
+#### 3. Установка и запуск
 
 ```cmd
 npm install
@@ -112,7 +118,7 @@ npm start
 `npm run init-db` создаёт администратора `admin@example.com` с паролем `admin123`.
 `npm run seed` добавляет 100 демонстрационных пользователей.
 
-## Основные эндпоинты
+### Основные эндпоинты
 
 | Метод | Маршрут | Доступ | Назначение |
 | --- | --- | --- | --- |
@@ -141,63 +147,63 @@ X-Group: %D0%91%D0%91%D0%9C%D0%9E-01-23
 
 После `decodeURIComponent` значение равно `ББМО-01-23`.
 
-## Примеры запросов
+### Примеры запросов
 
-### Список с пагинацией
+#### Список с пагинацией
 
 ```cmd
 curl.exe "http://localhost:3000/api/users?page=1&limit=5&sort=-age"
 ```
 
-### Фильтрация
+#### Фильтрация
 
 ```cmd
 curl.exe "http://localhost:3000/api/users?group_name=ББМО-01-23&course=2&age_min=18&age_max=25"
 ```
 
-### Поиск
+#### Поиск
 
 ```cmd
 curl.exe "http://localhost:3000/api/users/search?q=Иван"
 ```
 
-### Статистика
+#### Статистика
 
 ```cmd
 curl.exe "http://localhost:3000/api/users/stats"
 ```
 
-### Регистрация
+#### Регистрация
 
 ```cmd
 curl.exe -X POST "http://localhost:3000/api/auth/register" -H "Content-Type: application/json" -d "{\"name\":\"Иван Петров\",\"email\":\"ivan@example.com\",\"password\":\"secret123\",\"group_name\":\"ББМО-01-23\",\"age\":20}"
 ```
 
-### Вход
+#### Вход
 
 ```cmd
 curl.exe -X POST "http://localhost:3000/api/auth/login" -H "Content-Type: application/json" -d "{\"email\":\"ivan@example.com\",\"password\":\"secret123\"}"
 ```
 
-### Защищённое создание
+#### Защищённое создание
 
 ```cmd
 curl.exe -X POST "http://localhost:3000/api/users" -H "Content-Type: application/json" -H "Authorization: Bearer <ACCESS_TOKEN>" -d "{\"name\":\"Пётр Иванов\",\"email\":\"petr@example.com\",\"group_name\":\"ББМО-01-23\",\"age\":21,\"course\":2}"
 ```
 
-### Экспорт CSV
+#### Экспорт CSV
 
 ```cmd
 curl.exe -o users.csv "http://localhost:3000/api/users/export?format=csv"
 ```
 
-### Импорт JSON
+#### Импорт JSON
 
 ```cmd
 curl.exe -X POST "http://localhost:3000/api/users/import" -H "Content-Type: application/json" -H "Authorization: Bearer <ACCESS_TOKEN>" --data-binary "@users.json"
 ```
 
-## Аутентификация и роли
+### Аутентификация и роли
 
 - Access token живёт 15 минут, refresh token — 7 дней.
 - Payload: `{ userId, email, role, type }`, подпись HS256.
@@ -208,7 +214,7 @@ curl.exe -X POST "http://localhost:3000/api/users/import" -H "Content-Type: appl
 - `DELETE /api/users/:id` и `PUT /api/users/:id` доступны администратору или владельцу.
 - При истёкшем access token возвращается `401` с текстом `Token expired, please refresh`.
 
-## Безопасность
+### Безопасность
 
 - `koa-helmet` — заголовки безопасности.
 - `@koa/cors` — белый список источников из `CORS_ORIGINS`.
@@ -217,7 +223,7 @@ curl.exe -X POST "http://localhost:3000/api/users/import" -H "Content-Type: appl
 - Joi-валидация тела и query-параметров.
 - Логирование запросов и попыток входа через `pino`.
 
-## Тесты и покрытие
+### Тесты и покрытие
 
 ```cmd
 npm test
@@ -233,7 +239,7 @@ npm run lint
 
 Для тестов автоматически поднимается `mongodb-memory-server`, поэтому локальная MongoDB и права пользователя `student` не нужны. Отдельная БД `bbmo_01_23_test` создаётся перед прогоном и удаляется после завершения.
 
-## Swagger
+### Swagger
 
 Спецификация OpenAPI 3.0 доступна по адресу:
 
@@ -247,7 +253,7 @@ JSON-спецификация:
 http://localhost:3000/api-docs/swagger.json
 ```
 
-## WebSocket и Change Stream
+### WebSocket и Change Stream
 
 Терминал 1:
 
@@ -265,7 +271,7 @@ npm run ws:demo
 Клиент получит сообщения `welcome`, `insert`, `update`, `delete`.
 WebSocket-сервер слушает Change Stream коллекции `users`, поэтому события появляются и при изменениях напрямую в MongoDB.
 
-## Метрики и healthcheck
+### Метрики и healthcheck
 
 ```cmd
 curl.exe "http://localhost:3000/health"
@@ -275,7 +281,7 @@ curl.exe "http://localhost:3000/metrics"
 
 Метрики Prometheus включают `http_requests_total`, `http_request_duration_seconds`, `mongodb_up`, `users_total` и стандартные process-метрики.
 
-## Docker
+### Docker
 
 ```cmd
 docker-compose up --build
@@ -283,7 +289,7 @@ docker-compose up --build
 
 `docker-compose.yml` поднимает MongoDB с replica set `rs0`, инициализирует его и запускает приложение на портах `3000` и `3001`.
 
-## CI/CD
+### CI/CD
 
 GitHub Actions workflow `.github/workflows/ci.yml`:
 
@@ -292,7 +298,7 @@ GitHub Actions workflow `.github/workflows/ci.yml`:
 3. Тесты с покрытием (`npm run test:coverage`).
 4. Сборка Docker-образа.
 
-## Миграции
+### Миграции
 
 ```cmd
 npm run migrate
@@ -300,7 +306,7 @@ npm run migrate
 
 Миграция создаёт индексы и заполняет отсутствующие поля `deleted_at`, `role`, `avatar`.
 
-## Скриншоты для отчёта
+### Скриншоты для отчёта
 
 - структура проекта;
 - запуск сервера;
@@ -323,3 +329,138 @@ npm run migrate
 - CI/CD;
 - `docker-compose up`;
 - WebSocket-уведомления.
+
+---
+
+## Лабораторная работа №22
+
+Тема: исследование методов подключения к серверу БД и работы с базой данных.
+
+В качестве СУБД используется PostgreSQL 18 (адаптация задания с MySQL на PostgreSQL).
+Работа выполняется через `pg` (node-postgres), администрирование — через pgAdmin 4.
+
+Автор: Филеня Кирилл Александрович, группа 478.
+
+### Требования
+
+- Node.js 18 или новее;
+- PostgreSQL 18;
+- pgAdmin 4;
+- роль `student` с паролем из `.env`;
+- база данных `bbmo_01_23`, владелец — `student`.
+
+### Подготовка базы данных
+
+Вариант 1 — psql:
+
+```bash
+psql -h localhost -U postgres -d postgres -f sql/setup.sql
+```
+
+Вариант 2 — pgAdmin 4:
+
+1. Подключиться к серверу `PostgreSQL 18` под пользователем `postgres`.
+2. Создать роль `student` с правом входа и паролем `student` (Login/Can login).
+3. Создать базу данных `bbmo_01_23` с владельцем `student` и кодировкой UTF8.
+
+Параметры подключения хранятся в `.env`:
+
+```text
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=student
+DB_PASSWORD=student
+DB_NAME=bbmo_01_23
+PORT=3000
+```
+
+### Установка
+
+```bash
+npm install
+```
+
+### Задание 1. Одиночное соединение и пул
+
+```bash
+npm run connect
+npm run connect:error
+```
+
+Первый запуск показывает одиночное соединение `Client`, версию PostgreSQL, текущую БД и пользователя,
+затем пул из 10 соединений `Pool`. Второй запуск демонстрирует ошибку аутентификации `28P01`.
+
+### Задание 2. Таблица students и CRUD
+
+```bash
+npm run crud
+```
+
+Скрипт создаёт таблицу `students`, выполняет INSERT (одиночный и множественный), SELECT с фильтрацией,
+сортировкой и пагинацией, UPDATE с проверкой количества изменённых строк, DELETE и демонстрацию
+защиты от SQL-инъекции через параметризованные запросы.
+
+### Задание 3. Ошибки, потоковое чтение и транзакции
+
+```bash
+npm run errors
+```
+
+Демонстрируются ошибки `ECONNREFUSED`, `28P01`, `42601`, `23505`, `23502`, `23503`, обработка ошибок пула,
+потоковое чтение 100 000 строк через `pg-query-stream`, сравнение памяти и транзакции с COMMIT и ROLLBACK.
+
+### Задание 4. Слой доступа к данным StudentDAO
+
+```bash
+npm run dao
+```
+
+Класс `StudentDAO` инкапсулирует SQL, валидацию, пагинацию, фильтры, сортировку, поиск и статистику.
+
+### Задание 5. REST API на Koa.js
+
+```bash
+npm run migrate:task-5
+npm run start:task-5
+```
+
+Сервер запускается на `http://localhost:3000`. Миграции применяются автоматически при старте,
+их также можно запускать вручную:
+
+```bash
+npm run migrate:task-5
+npm run migrate:rollback
+npm run seed:task-5
+```
+
+Основные маршруты:
+
+| Метод | Маршрут | Назначение |
+| --- | --- | --- |
+| GET | `/api/students` | список с пагинацией, фильтрами и сортировкой |
+| GET | `/api/students/stats` | статистика |
+| GET | `/api/students/:id` | один студент |
+| POST | `/api/students` | создание |
+| PUT | `/api/students/:id` | обновление |
+| DELETE | `/api/students/:id` | удаление |
+| POST | `/api/students/batch` | массовое создание в транзакции |
+| GET | `/api/groups` | список групп |
+| POST | `/api/groups` | создание группы |
+| GET | `/api/groups/:id/students` | студенты группы |
+| GET | `/api/cache/stats` | статистика кэша |
+| GET | `/api/metrics` | метрики запросов к БД |
+
+Примеры:
+
+```bash
+curl "http://localhost:3000/api/students?limit=3"
+curl "http://localhost:3000/api/students/stats"
+curl "http://localhost:3000/api/metrics"
+curl -X POST http://localhost:3000/api/students/batch -H "Content-Type: application/json" -d "[{\"name\":\"Анна\",\"group_name\":\"ББМО-01-23\",\"course\":2,\"grade\":4.7},{\"name\":\"Олег\",\"group_name\":\"ББМО-01-23\",\"course\":2,\"grade\":3.9}]"
+```
+
+Кэш хранится в памяти, TTL — 60 секунд, при изменении данных инвалидируется.
+
+### Скриншоты
+
+Скриншоты для отчёта делает автор работы самостоятельно. В репозитории намеренно нет изображений.

@@ -1,0 +1,2 @@
+ALTER TABLE students DROP CONSTRAINT IF EXISTS students_group_fk;
+DROP TABLE IF EXISTS groups CASCADE;
