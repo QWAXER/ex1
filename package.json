@@ -1,7 +1,7 @@
 {
-  "name": "postgresql-lab-22",
+  "name": "node-labs",
   "version": "1.0.0",
-  "description": "Лабораторная работа №22: подключение к PostgreSQL и работа с БД",
+  "description": "Лабораторные работы по Node.js: PostgreSQL (ЛР22) и MongoDB (ЛР23)",
   "main": "pg-connect.js",
   "scripts": {
     "connect": "node pg-connect.js",
@@ -9,17 +9,30 @@
     "crud": "node pg-crud.js",
     "errors": "node pg-errors.js",
     "dao": "node pg-dao.js",
-    "start": "node task-5/app.js",
-    "migrate": "node task-5/scripts/migrate.js up",
+    "start:task-5": "node task-5/app.js",
+    "migrate:task-5": "node task-5/scripts/migrate.js up",
     "migrate:rollback": "node task-5/scripts/migrate.js down",
-    "seed": "node task-5/scripts/seed.js"
+    "seed:task-5": "node task-5/scripts/seed.js",
+    "mongo:connect": "node mongodb-connect.js",
+    "mongo:connect:error": "node mongodb-connect.js --bad-uri",
+    "mongo:crud": "node mongodb-crud.js",
+    "mongo:advanced": "node mongodb-advanced.js",
+    "mongo:advanced:toarray": "node --max-old-space-size=256 mongodb-advanced.js --to-array",
+    "mongo:transactions": "node mongodb-transactions.js",
+    "start:task-5-mongodb": "node task-5-mongodb/app.js",
+    "init-db:task-5-mongodb": "node task-5-mongodb/scripts/init-db.js",
+    "seed:task-5-mongodb": "node task-5-mongodb/scripts/seed.js",
+    "ws:client:task-5-mongodb": "node task-5-mongodb/scripts/ws-client.js",
+    "ws:demo:task-5-mongodb": "node task-5-mongodb/scripts/demo-changes.js"
   },
   "keywords": [
     "postgresql",
+    "mongodb",
     "nodejs",
     "pg",
     "dao",
     "koa",
+    "change-streams",
     "laboratory-work"
   ],
   "author": "Филеня Кирилл Александрович (группа 478)",
@@ -32,7 +45,9 @@
     "dotenv": "^16.4.7",
     "koa": "^2.15.4",
     "koa-bodyparser": "^4.4.1",
+    "mongodb": "^6.12.0",
     "pg": "^8.13.1",
-    "pg-query-stream": "^4.7.1"
+    "pg-query-stream": "^4.7.1",
+    "ws": "^8.18.0"
   }
 }
